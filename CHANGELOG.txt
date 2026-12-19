@@ -1,0 +1,28 @@
+Grand Optimizer changelog
+
+0.9.0
+- Benchmark results show the change since the last run in the same place, and what differed.
+- The drawing and scene tests record how many players are in view.
+- The Hitches tab suggests one thing to try.
+- Click the addon CPU graph to see each addon's share.
+- The graphics card is listed once.
+- Removed the Developer tab and GrandOptimizerAPI. "Check addon" is on the Options page and minimap menu.
+- Licensed under MIT-0.
+
+0.8.0
+- Tooltips on every button and switch.
+- Grand Optimizer's own checks moved to the Developer tab; they no longer open a window after an update unless
+  "Developer checks after updates" is on.
+- The report is no longer copied into saved variables at logout.
+- Removed unused code.
+
+0.7.0
+- Benchmark is the second tab, runs all three tests with one button, shows the hardware the game reports and
+  copies results. The window opens on the Graphs tab.
+
+0.6.0
+- Stutter list shows each stutter's likely source, an overall verdict and stutters per minute by zone.
+
+0.5.0
+- Click the memory graph to see each addon's share.
+- Addons tab is a table with explained columns.

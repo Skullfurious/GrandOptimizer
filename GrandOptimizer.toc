@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: Grand Optimizer
+## Notes: Frame time, stutter, addon CPU and memory monitor with graphs and relative benchmark scores.
+## Author: skullfurious
+## Version: 0.9.0
+## SavedVariables: GrandOptimizerDB
+## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
+## OptionalDeps: BugSack
+## AddonCompartmentFunc: GrandOptimizer_Toggle
+
+Core.lua
+Stats.lua
+Recorder.lua
+Benchmark.lua
+Report.lua
+Graph.lua
+UI.lua
+Tests.lua
+Options.lua

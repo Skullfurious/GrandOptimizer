@@ -1,0 +1,3 @@
+<Bindings>
+	<Binding name="GRANDOPTIMIZER_TOGGLE" category="Grand Optimizer">GrandOptimizer_Toggle()</Binding>
+</Bindings>
