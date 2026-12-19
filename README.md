@@ -1,96 +1,73 @@
 # Grand Optimizer
 
-A performance monitor for World of Warcraft Forever (Interface 16001). It records stutters and says whether they
-likely came from the game or from an addon, graphs frame rate, addon CPU and memory, and scores your computer
-with three repeatable benchmarks.
+**A real-time frame-time, stutter, and addon profiler with repeatable hardware benchmarks for World of Warcraft Forever (`1.60.1 / 1.60.2`, Interface `16001`).**
 
-## Install
+Grand Optimizer graphs your FPS, worst frames, addon CPU, and Lua memory over time, isolates stutters to tell you whether a hitch came from an addon or the game engine, and runs three repeatable scored benchmarks so you can measure graphics or addon changes objectively.
 
-Copy the `GrandOptimizer` folder into `_forever_\Interface\AddOns`, then restart the game.
+---
 
-No other addon is required. If another addon provides LibDataBroker and LibDBIcon, the minimap button uses them,
-so button organisers can arrange it with the rest.
+## Highlights
 
-## Open it
+- **Automatic Stutter Attribution** — Flags frames longer than `40 ms` and `> 2.5×` your baseline frame time, classifying each hitch as **Addon: \<name\>**, **Game or graphics**, **Memory cleanup**, or **Sudden memory use**, complete with a session verdict, zone breakdown, and actionable suggestion.
+- **Live 15-Minute Telemetry Graphs** — Visualizes FPS, worst frame time, addon CPU, Lua memory, and session frame-time distribution (with 1% lows). Click any point on the CPU or memory graph to inspect per-addon share at that exact moment.
+- **Three Repeatable Benchmarks** — Run **CPU**, **UI Drawing**, and **Scene** tests in one click, compare scores against your last run in the same spot, and see what changed (graphics settings, addon count, players in view).
+- **Loading-Screen Isolation** — Login, `/reload`, and loading screens (plus 10 seconds of settling time) are tracked separately so loading hitches never pollute your gameplay metrics.
+- **Copyable Diagnostic Reports & Self-Check** — Export a complete summary via **Copy report**, or run **Check addon** (~15 s) to verify profiler behavior and measure Grand Optimizer's own overhead.
 
-- Left-click the minimap button (right-click for the menu).
-- The game's addon list button.
-- A key bound under Key Bindings > Grand Optimizer.
-- `/gopt`
+---
 
-## Tabs
+## Installation & Access
 
-Hover over any button for what it does, over any graph for the value at that moment, and over any table heading
-for what the column means.
+1. Copy `GrandOptimizer` into `World of Warcraft\_forever_\Interface\AddOns\` and restart the game client.
+2. No dependencies required (automatically integrates with `LibDataBroker` / `LibDBIcon` if provided by another addon).
+3. Open Grand Optimizer via:
+   - **Left-click** the minimap button *(right-click for quick menu)*
+   - `/gopt`
+   - The Addon Compartment button
+   - A custom keybind under `Key Bindings > Grand Optimizer`
 
-| Tab | Shows |
+---
+
+## Interface Tabs
+
+| Tab | What It Shows |
 |---|---|
-| Graphs | FPS, worst frame, addon CPU and Lua memory over 15 minutes, and the session frame time curve. Click the CPU or memory graph to see each addon's share |
-| Benchmark | Run all three scored tests with one button, the change since your last run here, the hardware the game reports, and past results |
-| Addons | CPU and memory per addon; click a row to graph its CPU |
-| Hitches | Each stutter with its likely source, an overall verdict, one thing to try, and stutters per minute by zone |
+| **Graphs** | 15-minute FPS, worst-frame, addon CPU, and Lua memory charts plus the session frame-time curve (click CPU/memory graphs to inspect per-addon share) |
+| **Benchmark** | One-click scored CPU, UI Drawing, and Scene benchmarks, deltas against prior runs, reported hardware, and test history |
+| **Addons** | Per-addon CPU and Lua memory table (click any row to graph that addon's CPU history) |
+| **Hitches** | Individual stutters with likely cause, overall verdict, recommended next step, zone stutter rates, and optional loading-screen view |
 
-"Copy report" puts everything recorded in a window to copy with Ctrl+C. It includes your addon list with memory
-use, the zones you played in, graphics settings and the graphics card name, so read it before posting it publicly.
-
-## Reading the stutter list
-
-A stutter is a frame longer than 40 ms and more than 2.5 times your usual frame time.
-
-- **Addon: name** means addon code took at least half of the delay. It is a lead to test by disabling that addon.
-- **Game or graphics** covers everything else: crowds, scenery, settings, disk, drivers, and the drawing of addon
-  windows, which the game does not measure.
-- **Memory cleanup** and **Sudden memory use** mean Lua memory dropped or grew sharply in that frame.
+---
 
 ## Benchmarks
 
-| Test | Measures | Time |
+| Test | What It Measures | Duration |
 |---|---|---|
-| CPU | A fixed Lua workload | A few seconds |
-| UI drawing | Frame rate while drawing 2,000 moving squares | About 15 seconds |
-| Scene | Frame rate where you stand | About 30 seconds |
+| **CPU** | Fixed Lua compute workload | A few seconds |
+| **UI Drawing** | Frame rate while animating 2,000 moving textures | ~15 seconds |
+| **Scene** | Live world frame rate where you stand | ~30 seconds |
 
-Scores are relative and higher is better. Compare a score only with the same test, taken in the same place with
-the same settings. Vsync and the frame rate cap are turned off during a test and put back afterwards. Stand still
-and leave the camera alone.
+Scores are relative (higher is better). For fair comparisons, stand still with the camera steady in the same location. VSync and the FPS cap are temporarily lifted during tests and restored automatically afterward. During **UI Drawing** and **Scene**, friendly nameplates briefly toggle for 1 second outside instances to count nearby players without affecting the score.
 
-Each result is set against the last run of the same test in the same place (the CPU test against the last one
-anywhere), listing what changed: main graphics settings, addon count and players in view. Which way the camera
-faces also matters and is not recorded.
+---
 
-To count players in view, the drawing and scene tests turn friendly nameplates on for one second before
-measuring, then put your setting back. The count covers player nameplates on screen, within nameplate range, and
-is left out inside instances. It does not change the score.
+## Settings & Calibration
 
-The game gives addons the graphics card, graphics API, screen size and operating system. It does not give the
-processor model or the amount of RAM.
+Open `Esc > Options > AddOns > Grand Optimizer` (or right-click the minimap button) to configure recording, stutter thresholds, graph history, per-addon CPU tracking, loading logs, memory reads, and the minimap button.
 
-## Settings
+- **One-Time Calibration:** Once per addon or client update (~15 s after entering the world), Grand Optimizer runs a single 80 ms calibration pulse to verify how the client profiler reports long frames.
+- **Privacy Note:** **Copy report** includes your addon list, memory usage, visited zones, graphics settings, and GPU name—review before sharing publicly.
 
-Options > AddOns > Grand Optimizer, or right-click the minimap button: recording, stutter detection, graph
-history, per-addon CPU history, loading log, memory reads and the minimap button.
+---
 
-Once after each update of this addon or the game, about 15 seconds after entering the world, it does 80 ms of
-deliberate work to confirm how the game's profiler reports long frames. You may notice one brief pause.
+## Known Client Limits
 
-## Loading
+- The client profiler measures addon Lua execution only; GPU/frame rendering cost and click/mouseover script overhead are not attributed per addon.
+- `1% low` is computed from `1 ms` frame-time histogram bins.
+- Backgrounded client frames are recorded alongside foreground frames.
 
-Each login, reload or loading screen and the 10 seconds after it are recorded apart from play: they do not count
-in the session numbers or the stutter list. Hitches > Show loading lists every stutter from them, and the graphs
-mark those seconds "(loading)". The profiler's session and worst times per addon still include loading.
+---
 
-## Checking the addon
+## License
 
-"Check addon", on the Options page or the minimap menu, tests that Grand Optimizer works on your client and
-measures its own cost. It takes about 15 seconds and shows a report you can copy.
-
-## Limits
-
-- The game's profiler covers addon Lua. It does not report drawing or GPU cost per addon, and misses click and
-  mouseover scripts.
-- "1% low" comes from 1 ms bins.
-- Frames drawn while the game is in the background count like any others.
-
-## Licence
-
-MIT No Attribution (MIT-0). See LICENSE.txt.
+MIT No Attribution (`MIT-0`). See `LICENSE.txt`.
