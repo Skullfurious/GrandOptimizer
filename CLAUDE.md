@@ -34,6 +34,10 @@ powershell -ExecutionPolicy Bypass -File ..\deploy.ps1 GrandOptimizer
 - Slash command: `/gopt`. Saved variables: `GrandOptimizerDB`. Licence: MIT-0 (`LICENSE.txt`).
 - Version: `## Version` in `GrandOptimizer.toc` and `GO.version` in `Core.lua`; history in `CHANGELOG.txt`.
 
+## Full deploy
+
+`full-deploy.ps1` (double-click `full-deploy.cmd`) pushes `main` when everything is committed, deploys into the game, writes a new zip beside `..\deploy.ps1` and deletes this addon's older zips there. It takes `-DryRun` and `-Clean`. Because it pushes, run it only when the user asks for a full deploy.
+
 ## Fixed rules
 
 - Change only this addon. Other addons are read, never modified.
