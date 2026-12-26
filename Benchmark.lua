@@ -3,6 +3,7 @@ local _, GO = ...
 -- Three repeatable tests with relative scores. The scales are arbitrary: a score only means something next to
 -- another score from the same test (and, for the scene test, the same spot and camera).
 local Stats, Rec = GO.Stats, GO.Rec
+local L, LocKey = GO.L, GO.LocKey
 local Bench = {}
 GO.Bench = Bench
 
@@ -38,14 +39,14 @@ function Bench.Settings()
 end
 
 -- The hardware and system details the game lets an addon read. The processor model and amount of RAM are
--- not among them. Returns a list of { label, value }; anything the client will not give is left out.
+-- not among them. Returns a list of { label, value }, the label an English key; anything the client will not give is left out.
 function Bench.Hardware()
   local out = {}
   local function add(label, get)
     local ok, v = pcall(get)
     if ok and type(v) == "string" and v ~= "" then out[#out + 1] = { label, v } end
   end
-  add("Graphics card", function()
+  add(LocKey("Graphics card"), function()
     -- The list can repeat a card as "name [1]", "name [2]" and includes graphics built into the processor.
     local cards, builtIn, seen = {}, {}, {}
     local chosen = tostring(ReadCVar("gxAdapter") or ""):gsub("%s*%[%d+%]$", "")
@@ -60,12 +61,12 @@ function Bench.Hardware()
     end
     return table.concat(#cards > 0 and cards or builtIn, " / ")
   end)
-  add("Graphics API", function() return GetCurrentGraphicsAPI() end)
-  add("Screen", function()
+  add(LocKey("Graphics API"), function() return GetCurrentGraphicsAPI() end)
+  add(LocKey("Screen"), function()
     local w, h = GetPhysicalScreenSize()
     return w .. "x" .. h
   end)
-  add("System", function()
+  add(LocKey("System"), function()
     local os = IsMacClient and IsMacClient() and "macOS" or IsWindowsClient and IsWindowsClient() and "Windows"
       or IsLinuxClient and IsLinuxClient() and "Linux"
     if not os then return nil end
@@ -148,7 +149,7 @@ local function Moving()
   return ok and GO.Number(speed) and speed > 0
 end
 
--- Ends the running test, stores result (when given) and tells the caller. Returns nothing.
+-- Ends the running test, stores result (when given) and tells the caller. reason is an English key. Returns nothing.
 local function Finish(result, reason)
   local run = active
   if not run then return end
@@ -214,7 +215,7 @@ local function Measure()
     local chunks = {}
     Rec.paused = true -- the workload's own frames must not count as stutters
     driver:SetScript("OnUpdate", GO.Guard("cpu test", function()
-      if InCombatLockdown() then return Finish(nil, "stopped: combat") end
+      if InCombatLockdown() then return Finish(nil, LocKey("stopped: combat")) end
       local t0 = GO.Clock()
       Bench.Work()
       chunks[#chunks + 1] = GO.Clock() - t0
@@ -240,18 +241,18 @@ local function Measure()
     end
   end
   driver:SetScript("OnUpdate", GO.Guard(test .. " test", function(_, elapsed)
-    if InCombatLockdown() then return Finish(nil, "stopped: combat") end
+    if InCombatLockdown() then return Finish(nil, LocKey("stopped: combat")) end
     active.time = active.time + elapsed
     if step then step(active.time) end
     if test == "scene" and Moving() then active.moved = true end
     if active.time >= seconds + WARMUP then
       local result = FromHistogram(h)
-      if h.n == 0 then return Finish(nil, "no frames recorded") end
+      if h.n == 0 then return Finish(nil, LocKey("no frames recorded")) end
       result.score = math.floor(test == "draw" and DRAW_SCALE * h.n / h.sum + 0.5 or result.fps * 10 + 0.5)
       local times, t = {}, 0
       for i, ms in ipairs(active.trace) do
         t = t + ms / 1000
-        times[i] = ("%.1f s into the test"):format(t)
+        times[i] = t
       end
       Bench.lastTrace, Bench.lastTimes = active.trace, times
       result.moved = active.moved
@@ -263,11 +264,11 @@ end
 
 -- Starts test "cpu", "draw" or "scene"; done(result, reason) is called once at the end. The drawing and scene
 -- tests first show friendly nameplates for a moment to count the players around.
--- Returns true, or false with a reason.
+-- Returns true, or false with a reason (an English key, as every reason here).
 function Bench.Start(test, done)
-  if active then return false, "a test is already running" end
+  if active then return false, LocKey("a test is already running") end
   if not GO.db then return false, "settings are not loaded yet" end
-  if InCombatLockdown() then return false, "not available in combat" end
+  if InCombatLockdown() then return false, LocKey("not available in combat") end
   if test ~= "cpu" and test ~= "draw" and test ~= "scene" then return false, "unknown test" end
   active = { test = test, done = done, time = 0 }
   if test == "cpu" or not CanCount() then return Measure() end
@@ -275,7 +276,7 @@ function Bench.Start(test, done)
   Rec.paused = true -- nameplates appearing must not count as a stutter
   local waited = 0
   driver:SetScript("OnUpdate", GO.Guard("player count", function(_, elapsed)
-    if InCombatLockdown() then return Finish(nil, "stopped: combat") end
+    if InCombatLockdown() then return Finish(nil, LocKey("stopped: combat")) end
     waited = waited + elapsed
     if waited < COUNT_WAIT then return end
     active.players = CountPlayers()
@@ -287,7 +288,7 @@ function Bench.Start(test, done)
   return true
 end
 
-local ALL = { { "cpu", "processor (Lua)" }, { "draw", "UI drawing" }, { "scene", "the scene" } }
+local ALL = { { "cpu", LocKey("processor (Lua)") }, { "draw", LocKey("UI drawing") }, { "scene", LocKey("the scene") } }
 
 -- Runs all three tests in turn. progress(text) is told what is running; done(reason) is called once, with a
 -- reason when the run ended early. Returns true, or false with a reason.
@@ -303,7 +304,7 @@ function Bench.RunAll(progress, done)
       if i == 1 then return false, reason end
       return done(reason)
     end
-    progress(("Test %d of %d: %s. Stand still and leave the camera alone."):format(i, #ALL, test[2]))
+    progress(L["Test %d of %d: %s. Stand still and leave the camera alone."]:format(i, #ALL, L[test[2]]))
     return true
   end
   return step(1)
@@ -332,4 +333,4 @@ function Bench.Previous(run)
 end
 
 -- Stops a running test without saving. Returns nothing.
-function Bench.Stop() Finish(nil, "stopped") end
+function Bench.Stop() Finish(nil, LocKey("stopped")) end

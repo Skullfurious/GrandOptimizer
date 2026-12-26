@@ -1,8 +1,9 @@
 local _, GO = ...
 
 -- A small line graph with a hover readout: GO.NewGraph(parent, title, width, height) returns a frame with
--- :Set(values, unit, low, labels). labels[i] says when or where values[i] was measured.
-local Stats = GO.Stats
+-- :Set(values, unit, low, labels). title is an English key or an already translated text. labels[i] says when
+-- or where values[i] was measured: a text, or a number of seconds into a benchmark test.
+local Stats, L, format = GO.Stats, GO.L, string.format
 local POINTS = 240
 GO.graphs = {}
 
@@ -16,10 +17,11 @@ local function Set(g, values, unit, low, labels)
     top, bottom, sum = math.max(top, values[i]), math.min(bottom, values[i]), sum + values[i]
   end
   if #values == 0 then
-    g.label:SetText(g.title .. ": no data yet")
+    g.label:SetText(format(L["%s: no data yet"], L[g.title]))
   else
-    g.label:SetText(("%s: min %.1f, avg %.1f, max %.1f %s"):format(g.title, bottom, sum / #values, top, unit or ""))
+    g.label:SetText(format(L["%s: min %.1f, avg %.1f, max %.1f %s"], L[g.title], bottom, sum / #values, top, unit or ""))
   end
+  GO.Fit(g.label, g.width - 8)
   local scale = top > 0 and top * 1.1 or 1
   local w, h = g.width, g.height - 16
   g.scale = scale
@@ -30,7 +32,8 @@ local function Set(g, values, unit, low, labels)
     if not line then
       line = g:CreateLine(nil, "ARTWORK")
       line:SetThickness(1.5)
-      line:SetColorTexture(0.35, 0.8, 1, 1)
+      local c = GO.Theme().accent
+      line:SetColorTexture(c[1], c[2], c[3], 1)
       g.lines[used] = line
     end
     line:SetStartPoint("BOTTOMLEFT", g, (i - 2) * w / (#v - 1), v[i - 1] / scale * h)
@@ -60,6 +63,7 @@ local function Hover(g, x)
   g.dot:ClearAllPoints()
   g.dot:SetPoint("CENTER", g, "BOTTOMLEFT", px, py)
   local label = g.labels and g.labels[g.at[i]]
+  if type(label) == "number" then label = format(L["%.1f s into the test"], label) end
   local text = ("%.2f %s"):format(v[i], g.unit) .. (label and ("  |  " .. label) or "")
   g.tip.text:SetText(text)
   g.tip:SetSize(g.tip.text:GetStringWidth() + 12, 18)
@@ -75,20 +79,25 @@ function GO.NewGraph(parent, title, width, height)
   g:SetSize(width, height)
   local bg = g:CreateTexture(nil, "BACKGROUND")
   bg:SetAllPoints()
-  bg:SetColorTexture(0, 0, 0, 0.45)
-  g.label = g:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  GO.OnTheme(function(t) bg:SetColorTexture(t.text[1], t.text[2], t.text[3], 0.07) end)
+  g.label = GO.Text(g, "GameFontHighlightSmall")
   g.label:SetPoint("TOPLEFT", 4, -2)
   g.title, g.width, g.height, g.lines = title, width, height, {}
   g.Set, g.Hover, g.Unhover = Set, Hover, Unhover
   g.marker = g:CreateTexture(nil, "OVERLAY")
-  g.marker:SetSize(1, height - 16); g.marker:SetColorTexture(1, 1, 1, 0.5)
+  g.marker:SetSize(1, height - 16)
   g.dot = g:CreateTexture(nil, "OVERLAY")
-  g.dot:SetSize(5, 5); g.dot:SetColorTexture(1, 0.85, 0.2, 1)
+  g.dot:SetSize(5, 5)
+  GO.OnTheme(function(t)
+    g.marker:SetColorTexture(t.text[1], t.text[2], t.text[3], 0.5)
+    g.dot:SetColorTexture(t.text[1], t.text[2], t.text[3], 1)
+    for _, line in ipairs(g.lines) do line:SetColorTexture(t.accent[1], t.accent[2], t.accent[3], 1) end
+  end)
   g.tip = CreateFrame("Frame", nil, g)
   g.tip:SetFrameStrata("TOOLTIP")
   local back = g.tip:CreateTexture(nil, "BACKGROUND")
   back:SetAllPoints(); back:SetColorTexture(0, 0, 0, 0.92)
-  g.tip.text = g.tip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  g.tip.text = GO.Text(g.tip, "GameFontHighlightSmall", true)
   g.tip.text:SetPoint("CENTER")
   Unhover(g)
   -- The cursor is only followed while it is over the graph.

@@ -169,13 +169,13 @@ local function WindowChecks()
     local bottom, edge = list.rows[#list.rows]:GetBottom(), list.page:GetBottom()
     local inside = list.needs <= list.room and not (bottom and edge and bottom < edge - 1)
     local first = list.rows[1].text:GetText()
-    return Is(list.page:IsShown() and inside and first and first:find(" MB", 1, true)), first
+    return Is(list.page:IsShown() and inside and first and first:find("MB", 1, true)), first
   end)
   GO.UI.ShowDetail("cpu")
   Wait(2)
   Check("addon CPU view", function()
     local first = GO.UI.lists.Detail.rows[1].text:GetText()
-    return Is(first and first:find(" ms", 1, true)), first
+    return Is(first and first:find("ms", 1, true)), first
   end)
   GO.UI.Show("Graphs")
   Wait(2)
@@ -249,7 +249,7 @@ local function Finish(stopped)
   local head = ("TESTS %s, version %s: %d pass, %d warn, %d fail"):format(date("%Y-%m-%d %H:%M"), GO.version,
     counts.PASS, counts.WARN, counts.FAIL)
   GO.db.testLog = head .. "\n" .. table.concat(lines, "\n")
-  GO.ShowText("Grand Optimizer: test results (Ctrl+C to copy)", GO.db.testLog)
+  GO.ShowText(GO.LocKey("Grand Optimizer: test results (Ctrl+C to copy)"), GO.db.testLog)
 end
 
 -- Starts the checks. Returns true, or false with a reason.

@@ -1,5 +1,10 @@
 Grand Optimizer changelog
 
+Unreleased
+- Themes for the window: the same 24 as the other Grand addons, plus your own made in the separate addon Grand Creator Kit.
+- Match All Grand Addons keeps every Grand addon on one theme.
+- German, Spanish, French, Korean, Brazilian Portuguese, Russian, Simplified Chinese and Traditional Chinese. The Language button is on the Options page. Copied reports stay in English.
+
 0.9.0
 - Benchmark results show the change since the last run in the same place, and what differed.
 - The drawing and scene tests record how many players are in view.

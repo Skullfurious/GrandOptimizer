@@ -1,7 +1,7 @@
 local ADDON, GO = ...
 
 -- Watches every frame: session histogram, one-second history, hitches, loads and memory.
-local Stats = GO.Stats
+local Stats, LocKey = GO.Stats, GO.LocKey
 local Rec = { session = Stats.New(), seconds = {}, memory = {}, reads = {}, paused = false }
 GO.Rec = Rec
 
@@ -82,10 +82,10 @@ end
 local function HeapMB() return collectgarbage("count") / 1024 end
 
 -- Reads memory per addon. This walks every addon and can itself cause a hitch, so it runs only on request.
--- Returns true, or false with a reason.
+-- Returns true, or false with a reason (an English key).
 function Rec.ReadMemory()
-  if InCombatLockdown() then return false, "not read in combat" end
-  if not (UpdateAddOnMemoryUsage and GetAddOnMemoryUsage) then return false, "this client has no memory API" end
+  if InCombatLockdown() then return false, LocKey("not read in combat") end
+  if not (UpdateAddOnMemoryUsage and GetAddOnMemoryUsage) then return false, LocKey("this client has no memory API") end
   skip = 2
   UpdateAddOnMemoryUsage()
   local read = { clock = date("%H:%M:%S"), mb = {} } -- one reading, kept for the graph of a single addon
@@ -198,7 +198,7 @@ end
 local function CloseSecond()
   local list = Rec.seconds
   local point = {
-    clock = date("%H:%M:%S") .. (second.loading and " (loading)" or ""),
+    clock = date("%H:%M:%S"), loading = second.loading,
     fps = second.frames * 1000 / second.t, worst = second.worst,
     addons = Rec.Metric("overall", "RecentAverageTime"),
     heap = HeapMB(), cpu = {},
@@ -283,7 +283,7 @@ end)
 
 GO.On("PLAYER_ENTERING_WORLD", function(isLogin, isReload)
   RefreshZone()
-  Rec.Settle(isLogin and "login" or isReload and "reload" or "loading screen")
+  Rec.Settle(isLogin and LocKey("login") or isReload and LocKey("reload") or LocKey("loading screen"))
 end)
 
 GO.On("LOADING_SCREEN_DISABLED", function()
