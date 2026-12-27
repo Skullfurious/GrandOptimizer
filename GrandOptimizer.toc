@@ -11,6 +11,7 @@
 ## Notes-zhTW: 監控畫面時間、卡頓以及插件的 CPU 與記憶體用量，提供圖表與相對效能測試分數。
 ## Author: skullfurious
 ## Version: 0.9.0
+## X-License: GPL-3.0-or-later
 ## SavedVariables: GrandOptimizerDB
 ## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
 ## OptionalDeps: GrandCreatorKit, GrandCompassHUD, BugSack

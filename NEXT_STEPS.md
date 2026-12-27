@@ -2,9 +2,8 @@
 
 Ordered. The item being worked on is under "Next" in `AGENTS.md`; when it is done, move the first one here up.
 
-1. Check the licence: this addon is MIT-0, but it carries `ThemeKit.lua`, which also ships in the GPL-3.0-or-later addons. State in that file's header which licence covers it (maintainer decides).
-2. Write `CURSEFORGE.md` from `README.md`.
-3. Choose the version for the "Unreleased" changes and date it.
+1. Write `CURSEFORGE.md` from `README.md`.
+2. Choose the version for the "Unreleased" changes and date it.
 
 ## To test in game (maintainer)
 

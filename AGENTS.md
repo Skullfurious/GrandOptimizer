@@ -10,7 +10,7 @@ Frame time, stutter, addon CPU and memory monitor with benchmarks for World of W
 
 ## Facts
 
-- Command: `/gopt`. Saved variables: `GrandOptimizerDB`. Licence: MIT-0 (`LICENSE.txt`).
+- Command: `/gopt`. Saved variables: `GrandOptimizerDB`. Licence: GPL-3.0-or-later (`LICENSE`); 0.9.0 was MIT-0.
 - Version: `## Version` in `GrandOptimizer.toc` and `GO.version` in `Core.lua`; history in `CHANGELOG.txt`.
 - Optional: Grand Creator Kit (themes), Grand Compass HUD, BugSack.
 - Copied reports stay in English.

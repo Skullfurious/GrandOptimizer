@@ -70,4 +70,4 @@ Open `Esc > Options > AddOns > Grand Optimizer` (or right-click the minimap butt
 
 ## License
 
-MIT No Attribution (`MIT-0`). See `LICENSE.txt`.
+GNU General Public License v3.0 or later. See `LICENSE` and `NOTICE.md`. Version `0.9.0` was released under MIT No Attribution (`MIT-0`), and copies of it stay under that license.
